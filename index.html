@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสารสนเทศสถิตินักศึกษา วิทยาลัยชุมชนสมุทรสาคร</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-radius: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Form Controls */
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Table specific */
+        table { border-collapse: separate; border-spacing: 0; }
+        th { position: sticky; top: 0; z-index: 10; background-color: #f8fafc; }
+        .table-row-hover:hover { background-color: #f1f5f9; }
+        
+        /* Header Gradient */
+        .header-gradient {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar / Header -->
+    <header class="header-gradient text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-white p-1.5 rounded-full shadow-inner flex items-center justify-center h-16 w-16">
+                    <img src="https://drive.google.com/thumbnail?id=1ILG2pga1b5wEkeP_RvdFGdglWChT2XP8&sz=w200" alt="Logo" class="h-14 w-14 object-contain" onerror="this.src='https://ui-avatars.com/api/?name=SK&background=0D8ABC&color=fff&rounded=true'">
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">ระบบสารสนเทศสถิตินักศึกษา</h1>
+                    <p class="text-brand-100 text-sm md:text-base font-light">วิทยาลัยชุมชนสมุทรสาคร</p>
+                </div>
+            </div>
+            <div class="hidden md:block">
+                <span class="bg-white/20 px-4 py-1.5 rounded-full text-sm backdrop-blur-sm border border-white/30">
+                    <i class="fa-regular fa-clock mr-2"></i>ข้อมูลสถิติปี 2561 - 2568
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- Filter Section -->
+        <div class="glass-card p-6 mb-8 border-t-4 border-brand-500 relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mt-4 -mr-4 text-brand-100 opacity-20">
+                <i class="fa-solid fa-filter text-9xl"></i>
+            </div>
+            
+            <h2 class="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-brand-500"></i> ตัวกรองข้อมูลแบบละเอียด
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+                <!-- Filter: สาขา -->
+                <div>
+                    <label for="filter-major" class="block text-sm font-medium text-slate-600 mb-1">1. เลือกสาขาวิชา</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-graduation-cap text-slate-400"></i>
+                        </div>
+                        <select id="filter-major" class="form-select block w-full pl-10 pr-3 py-2.5 text-base border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm rounded-lg bg-white border shadow-sm transition-colors">
+                            <option value="all">รวมทุกสาขาวิชา</option>
+                            <!-- JS Populated -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter: ปีการศึกษา -->
+                <div>
+                    <label for="filter-year" class="block text-sm font-medium text-slate-600 mb-1">2. เลือกปีการศึกษา</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-calendar text-slate-400"></i>
+                        </div>
+                        <select id="filter-year" class="form-select block w-full pl-10 pr-3 py-2.5 text-base border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm rounded-lg bg-white border shadow-sm transition-colors">
+                            <option value="all">รวมทุกปีการศึกษา (2561-2568)</option>
+                            <option value="2561">2561</option>
+                            <option value="2562">2562</option>
+                            <option value="2563">2563</option>
+                            <option value="2564">2564</option>
+                            <option value="2565">2565</option>
+                            <option value="2566">2566</option>
+                            <option value="2567">2567</option>
+                            <option value="2568">2568</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter: สถานะ -->
+                <div>
+                    <label for="filter-status" class="block text-sm font-medium text-slate-600 mb-1">3. เลือกสถานะนักศึกษา</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user-tag text-slate-400"></i>
+                        </div>
+                        <select id="filter-status" class="form-select block w-full pl-10 pr-3 py-2.5 text-base border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm rounded-lg bg-white border shadow-sm transition-colors">
+                            <option value="all">รวมทุกสถานะ</option>
+                            <option value="เข้าใหม่">เข้าใหม่</option>
+                            <option value="คงอยู่">คงอยู่</option>
+                            <option value="จบการศึกษา">จบการศึกษา</option>
+                            <option value="ออกกลางคัน">ออกกลางคัน</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 flex justify-end">
+                <button id="btn-reset" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 transition-colors">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> ล้างค่าตัวกรองทั้งหมด
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div id="kpi-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+            <!-- KPIs will be dynamically rendered here based on filters -->
+        </div>
+
+        <!-- Charts Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Main Trend Chart -->
+            <div class="glass-card p-6 lg:col-span-2 flex flex-col">
+                <h2 class="text-xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-blue-500"></i> กราฟแสดงข้อมูลตามเงื่อนไขที่เลือก
+                </h2>
+                <div class="relative flex-grow min-h-[300px]">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Proportion Chart -->
+            <div class="glass-card p-6 flex flex-col">
+                <h2 class="text-xl font-semibold text-slate-800 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-purple-500"></i> สัดส่วนข้อมูล
+                </h2>
+                <div class="relative flex-grow min-h-[300px] flex justify-center items-center">
+                    <canvas id="propChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Data Table -->
+        <div class="glass-card overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white/50">
+                <h2 class="text-xl font-semibold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-table text-emerald-500"></i> ตารางข้อมูลรายละเอียด
+                </h2>
+                <button id="btn-export" class="text-sm bg-brand-50 text-brand-600 hover:bg-brand-100 px-3 py-1.5 rounded-md font-medium transition-colors border border-brand-200 shadow-sm">
+                    <i class="fa-solid fa-download mr-1"></i> Export CSV
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto max-h-[500px]">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 sticky top-0 shadow-sm">
+                        <tr id="table-head-row">
+                            <!-- Populated by JS -->
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body" class="divide-y divide-slate-200 bg-white/40">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Empty state -->
+            <div id="table-empty-state" class="hidden p-8 text-center text-slate-500">
+                <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300"></i>
+                <p>ไม่พบข้อมูลที่ตรงกับเงื่อนไขที่เลือก</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 mt-auto border-t-4 border-brand-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="https://drive.google.com/thumbnail?id=1ILG2pga1b5wEkeP_RvdFGdglWChT2XP8&sz=w200" alt="Logo Footer" class="h-16 w-16 object-contain opacity-100" onerror="this.style.display='none'">
+                <p class="text-sm">
+                    &copy; 2026 วิทยาลัยชุมชนสมุทรสาคร
+                </p>
+            </div>
+            <div class="text-sm flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+                <i class="fa-solid fa-code text-brand-500"></i>
+                <span>เครดิต: <strong class="text-slate-200">งานเทคโนโลยีสารสนเทศ วิทยาลัยชุมชนสมุทรสาคร</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // --- 1. Data Definitions ---
+        const rawData = [
+            // สาขา, สถานะ, 2561, 2562, 2563, 2564, 2565, 2566, 2567, 2568
+            ["การปกครองท้องถิ่น", "เข้าใหม่", "19", "0", "0", "19", "26", "25", "45", "33"],
+            ["การปกครองท้องถิ่น", "คงอยู่", "0", "0", "0", "0", "0", "0", "40", "32"],
+            ["การปกครองท้องถิ่น", "จบการศึกษา", "9", "0", "0", "12", "18", "12", "0", "0"],
+            ["การปกครองท้องถิ่น", "ออกกลางคัน", "10", "0", "0", "7", "8", "13", "5", "1"],
+            
+            ["การจัดการ", "เข้าใหม่", "71", "73", "58", "22", "57", "90", "73", "75"],
+            ["การจัดการ", "คงอยู่", "0", "0", "0", "0", "0", "36", "56", "64"],
+            ["การจัดการ", "จบการศึกษา", "13", "26", "20", "12", "30", "22", "0", "0"],
+            ["การจัดการ", "ออกกลางคัน", "58", "47", "32", "10", "20", "32", "17", "11"],
+            
+            ["การจัดการอุตสาหกรรม", "เข้าใหม่", "27", "13", "32", "6", "0", "32", "38", "32"],
+            ["การจัดการอุตสาหกรรม", "คงอยู่", "0", "0", "0", "0", "0", "0", "21", "27"],
+            ["การจัดการอุตสาหกรรม", "จบการศึกษา", "16", "13", "31", "0", "22", "1", "0", "0"],
+            ["การจัดการอุตสาหกรรม", "ออกกลางคัน", "11", "0", "1", "4", "0", "9", "17", "5"],
+            
+            ["การจัดการโลจิสติกส์", "เข้าใหม่", "0", "0", "0", "29", "53", "0", "57", "38"],
+            ["การจัดการโลจิสติกส์", "คงอยู่", "0", "0", "0", "0", "0", "0", "39", "33"],
+            ["การจัดการโลจิสติกส์", "จบการศึกษา", "0", "0", "0", "16", "17", "0", "0", "0"],
+            ["การจัดการโลจิสติกส์", "ออกกลางคัน", "0", "0", "0", "13", "36", "0", "18", "5"],
+            
+            ["เทคโนโลยีสารสนเทศ", "เข้าใหม่", "0", "0", "0", "0", "0", "0", "0", "27"],
+            ["เทคโนโลยีสารสนเทศ", "คงอยู่", "0", "0", "0", "0", "0", "0", "0", "16"],
+            ["เทคโนโลยีสารสนเทศ", "จบการศึกษา", "0", "0", "0", "0", "0", "0", "0", "0"],
+            ["เทคโนโลยีสารสนเทศ", "ออกกลางคัน", "0", "0", "0", "0", "0", "0", "0", "11"],
+            
+            ["การศึกษาปฐมวัย", "เข้าใหม่", "0", "46", "13", "21", "14", "30", "0", "0"],
+            ["การศึกษาปฐมวัย", "คงอยู่", "0", "0", "0", "0", "0", "0", "0", "0"],
+            ["การศึกษาปฐมวัย", "จบการศึกษา", "0", "29", "10", "9", "18", "0", "0", "0"],
+            ["การศึกษาปฐมวัย", "ออกกลางคัน", "0", "17", "3", "12", "9", "17", "0", "0"]
+        ];
+
+        const ALL_YEARS = ['2561', '2562', '2563', '2564', '2565', '2566', '2567', '2568'];
+        const ALL_MAJORS = [...new Set(rawData.map(d => d[0]))];
+        const ALL_STATUSES = ['เข้าใหม่', 'คงอยู่', 'จบการศึกษา', 'ออกกลางคัน'];
+
+        // UI Configuration
+        const colorPalette = {
+            'เข้าใหม่': { text: 'text-blue-700', bg: 'bg-blue-100', border: 'border-blue-500', hex: '#3b82f6', icon: 'fa-user-plus' },
+            'คงอยู่': { text: 'text-emerald-700', bg: 'bg-emerald-100', border: 'border-emerald-500', hex: '#10b981', icon: 'fa-user-check' },
+            'จบการศึกษา': { text: 'text-purple-700', bg: 'bg-purple-100', border: 'border-purple-500', hex: '#8b5cf6', icon: 'fa-user-graduate' },
+            'ออกกลางคัน': { text: 'text-rose-700', bg: 'bg-rose-100', border: 'border-rose-500', hex: '#f43f5e', icon: 'fa-user-minus' },
+            'majorColors': ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6']
+        };
+
+        Chart.defaults.font.family = "'Kanit', sans-serif";
+
+        // Global State & Instances
+        let mainChartInstance = null;
+        let propChartInstance = null;
+
+        // --- 2. Initialization ---
+        function init() {
+            // Populate Major Select
+            const majorSelect = document.getElementById('filter-major');
+            ALL_MAJORS.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                majorSelect.appendChild(opt);
+            });
+
+            // Event Listeners
+            document.getElementById('filter-major').addEventListener('change', updateDashboard);
+            document.getElementById('filter-year').addEventListener('change', updateDashboard);
+            document.getElementById('filter-status').addEventListener('change', updateDashboard);
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                document.getElementById('filter-major').value = 'all';
+                document.getElementById('filter-year').value = 'all';
+                document.getElementById('filter-status').value = 'all';
+                updateDashboard();
+            });
+
+            // Initial render
+            updateDashboard();
+        }
+
+        // Helper
+        const getVal = (val) => parseInt(val) || 0;
+
+        // --- 3. Core Logic (Update Dashboard) ---
+        function updateDashboard() {
+            const selMajor = document.getElementById('filter-major').value;
+            const selYear = document.getElementById('filter-year').value;
+            const selStatus = document.getElementById('filter-status').value;
+
+            // Step 1: Filter raw data (rows) based on Major and Status
+            let filteredRows = rawData.filter(row => {
+                let matchMajor = (selMajor === 'all') || (row[0] === selMajor);
+                let matchStatus = (selStatus === 'all') || (row[1] === selStatus);
+                return matchMajor && matchStatus;
+            });
+
+            renderTable(filteredRows, selYear);
+            renderKPIs(filteredRows, selYear, selStatus);
+            renderMainChart(filteredRows, selMajor, selYear, selStatus);
+            renderPropChart(filteredRows, selMajor, selYear, selStatus);
+        }
+
+        // --- 4. Render Functions ---
+
+        function renderKPIs(rows, selYear, selStatus) {
+            const container = document.getElementById('kpi-container');
+            container.innerHTML = '';
+
+            // Calculate totals
+            let totals = { 'เข้าใหม่': 0, 'คงอยู่': 0, 'จบการศึกษา': 0, 'ออกกลางคัน': 0 };
+            let yearsToSum = selYear === 'all' ? [2,3,4,5,6,7,8,9] : [ALL_YEARS.indexOf(selYear) + 2];
+
+            rows.forEach(row => {
+                let sum = yearsToSum.reduce((acc, idx) => acc + getVal(row[idx]), 0);
+                totals[row[1]] += sum;
+            });
+
+            // Determine which KPIs to show
+            let statusesToShow = selStatus === 'all' ? ALL_STATUSES : [selStatus];
+
+            statusesToShow.forEach(status => {
+                const style = colorPalette[status];
+                const v = totals[status].toLocaleString();
+                const card = `
+                    <div class="glass-card p-5 border-l-4 ${style.border} flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500 mb-1">รวม${status}</p>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-3xl font-bold text-slate-800">${v}</span>
+                                <span class="text-sm font-medium text-slate-400">คน</span>
+                            </div>
+                        </div>
+                        <div class="h-12 w-12 rounded-full ${style.bg} flex items-center justify-center shadow-inner">
+                            <i class="fa-solid ${style.icon} text-xl ${style.text}"></i>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function renderTable(rows, selYear) {
+            const thead = document.getElementById('table-head-row');
+            const tbody = document.getElementById('data-table-body');
+            const emptyState = document.getElementById('table-empty-state');
+
+            // Header Setup
+            thead.innerHTML = `
+                <th scope="col" class="px-6 py-4 rounded-tl-lg border-b border-slate-200">สาขาวิชา</th>
+                <th scope="col" class="px-6 py-4 border-b border-slate-200">สถานะ</th>
+            `;
+            
+            let yearsToShow = selYear === 'all' ? ALL_YEARS : [selYear];
+            let yearIndexes = selYear === 'all' ? [2,3,4,5,6,7,8,9] : [ALL_YEARS.indexOf(selYear) + 2];
+
+            yearsToShow.forEach((y, i) => {
+                let roundedClass = (i === yearsToShow.length - 1) ? "rounded-tr-lg" : "";
+                thead.innerHTML += `<th scope="col" class="px-4 py-4 text-center border-b border-slate-200 ${roundedClass}">${y}</th>`;
+            });
+
+            // Body Setup
+            tbody.innerHTML = '';
+            
+            // Filter out rows that are entirely zero for the selected year(s) to clean up table
+            let activeRows = rows.filter(row => {
+                let sum = yearIndexes.reduce((acc, idx) => acc + getVal(row[idx]), 0);
+                return sum > 0;
+            });
+
+            if(activeRows.length === 0) {
+                emptyState.classList.remove('hidden');
+                tbody.parentElement.classList.add('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.parentElement.classList.remove('hidden');
+            }
+
+            activeRows.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "table-row-hover transition-colors";
+                
+                const style = colorPalette[row[1]];
+                
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-slate-800 whitespace-nowrap border-b border-slate-100">${row[0]}</td>
+                    <td class="px-6 py-4 border-b border-slate-100">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${style.bg} ${style.text}">
+                            <i class="fa-solid ${style.icon} text-[10px]"></i> ${row[1]}
+                        </span>
+                    </td>
+                `;
+
+                yearIndexes.forEach(idx => {
+                    let val = row[idx];
+                    let displayVal = (val === "0" || val === "") ? `<span class="text-slate-300">-</span>` : `<span class="font-medium">${val}</span>`;
+                    tr.innerHTML += `<td class="px-4 py-4 text-center border-b border-slate-100">${displayVal}</td>`;
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderMainChart(rows, selMajor, selYear, selStatus) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (mainChartInstance) mainChartInstance.destroy();
+
+            let labels = ALL_YEARS;
+            let datasets = [];
+            let chartType = 'line';
+
+            if (selYear !== 'all') {
+                // Single Year View -> Bar Chart by Major or Status
+                chartType = 'bar';
+                labels = (selMajor === 'all') ? ALL_MAJORS : [selMajor];
+                const yIdx = ALL_YEARS.indexOf(selYear) + 2;
+                
+                let statuses = selStatus === 'all' ? ALL_STATUSES : [selStatus];
+                
+                statuses.forEach(status => {
+                    let data = labels.map(major => {
+                        let r = rows.find(d => d[0] === major && d[1] === status);
+                        return r ? getVal(r[yIdx]) : 0;
+                    });
+                    
+                    datasets.push({
+                        label: status,
+                        data: data,
+                        backgroundColor: colorPalette[status].hex + 'DD',
+                        borderRadius: 4
+                    });
+                });
+
+            } else {
+                // Trend over Years View -> Line Chart
+                if (selMajor === 'all' && selStatus === 'all') {
+                    // Overall trend for all statuses
+                    ALL_STATUSES.forEach(status => {
+                        let data = ALL_YEARS.map((_, i) => {
+                            return rows.filter(r => r[1] === status).reduce((sum, r) => sum + getVal(r[i+2]), 0);
+                        });
+                        datasets.push({
+                            label: `รวม${status}`,
+                            data: data,
+                            borderColor: colorPalette[status].hex,
+                            backgroundColor: colorPalette[status].hex + '20',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            pointBackgroundColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        });
+                    });
+                } else if (selMajor === 'all' && selStatus !== 'all') {
+                    // Trend of specific status separated by Major
+                    ALL_MAJORS.forEach((major, idx) => {
+                        let row = rows.find(r => r[0] === major && r[1] === selStatus);
+                        if (row && row.slice(2).some(v => getVal(v) > 0)) {
+                            let color = colorPalette.majorColors[idx % colorPalette.majorColors.length];
+                            datasets.push({
+                                label: major,
+                                data: row.slice(2).map(getVal),
+                                borderColor: color,
+                                backgroundColor: color + '10',
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 2
+                            });
+                        }
+                    });
+                } else if (selMajor !== 'all') {
+                    // Specific Major, show its statuses
+                    let statuses = selStatus === 'all' ? ALL_STATUSES : [selStatus];
+                    statuses.forEach(status => {
+                        let row = rows.find(r => r[0] === selMajor && r[1] === status);
+                        if(row) {
+                            datasets.push({
+                                label: status,
+                                data: row.slice(2).map(getVal),
+                                borderColor: colorPalette[status].hex,
+                                backgroundColor: colorPalette[status].hex + '20',
+                                fill: true,
+                                tension: 0.4,
+                                borderWidth: 2
+                            });
+                        }
+                    });
+                }
+            }
+
+            mainChartInstance = new Chart(ctx, {
+                type: chartType,
+                data: { labels: labels, datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {size: 13} } },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#334155',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: '#f1f5f9', drawBorder: false },
+                            ticks: { font: {size: 12}, color: '#64748b' }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { font: {size: 12}, color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPropChart(rows, selMajor, selYear, selStatus) {
+            const ctx = document.getElementById('propChart').getContext('2d');
+            if (propChartInstance) propChartInstance.destroy();
+
+            let labels = [];
+            let data = [];
+            let bgColors = [];
+            let type = 'doughnut';
+
+            // Logic for what to show in proportion
+            let yearIndexes = selYear === 'all' ? [2,3,4,5,6,7,8,9] : [ALL_YEARS.indexOf(selYear) + 2];
+
+            if (selStatus === 'all' && selMajor === 'all') {
+                // Proportion by Status (Overall)
+                labels = ALL_STATUSES;
+                labels.forEach(status => {
+                    let sum = rows.filter(r => r[1] === status).reduce((acc, r) => {
+                        return acc + yearIndexes.reduce((s, idx) => s + getVal(r[idx]), 0);
+                    }, 0);
+                    data.push(sum);
+                    bgColors.push(colorPalette[status].hex);
+                });
+            } else if (selStatus !== 'all' && selMajor === 'all') {
+                // Proportion of specific status separated by Major
+                type = 'pie';
+                labels = ALL_MAJORS;
+                labels.forEach((major, idx) => {
+                    let row = rows.find(r => r[0] === major && r[1] === selStatus);
+                    let sum = row ? yearIndexes.reduce((s, idx) => s + getVal(row[idx]), 0) : 0;
+                    data.push(sum);
+                    bgColors.push(colorPalette.majorColors[idx % colorPalette.majorColors.length]);
+                });
+            } else if (selMajor !== 'all' && selStatus === 'all') {
+                // Proportion of statuses within a specific major
+                labels = ALL_STATUSES;
+                labels.forEach(status => {
+                    let row = rows.find(r => r[0] === selMajor && r[1] === status);
+                    let sum = row ? yearIndexes.reduce((s, idx) => s + getVal(row[idx]), 0) : 0;
+                    data.push(sum);
+                    bgColors.push(colorPalette[status].hex);
+                });
+            } else {
+                // Both Major and Status selected - show bar chart comparison against others
+                type = 'bar';
+                labels = [selMajor, 'สาขาอื่นๆ (เฉลี่ย)'];
+                
+                let targetSum = rows.reduce((acc, r) => acc + yearIndexes.reduce((s, idx) => s + getVal(r[idx]), 0), 0);
+                
+                // Calculate others
+                let otherRows = rawData.filter(r => r[0] !== selMajor && r[1] === selStatus);
+                let otherTotal = otherRows.reduce((acc, r) => acc + yearIndexes.reduce((s, idx) => s + getVal(r[idx]), 0), 0);
+                let otherAvg = otherRows.length > 0 ? (otherTotal / (ALL_MAJORS.length - 1)) : 0;
+
+                data = [targetSum, otherAvg];
+                bgColors = [colorPalette[selStatus].hex, '#cbd5e1'];
+            }
+
+            // Clean empty data points for better visuals
+            let finalLabels = [];
+            let finalData = [];
+            let finalBg = [];
+            data.forEach((val, i) => {
+                if (val > 0) {
+                    finalLabels.push(labels[i]);
+                    finalData.push(val);
+                    finalBg.push(bgColors[i]);
+                }
+            });
+
+            if (finalData.length === 0) {
+                // No data placeholder
+                finalLabels = ['ไม่มีข้อมูล'];
+                finalData = [1];
+                finalBg = ['#e2e8f0'];
+            }
+
+            propChartInstance = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: finalLabels,
+                    datasets: [{
+                        data: finalData,
+                        backgroundColor: finalBg,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: type === 'doughnut' ? '65%' : 0,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { usePointStyle: true, padding: 20, font: {size: 12} } 
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if(finalLabels[0] === 'ไม่มีข้อมูล') return ' 0 คน';
+                                    let label = context.label || '';
+                                    let val = context.parsed;
+                                    if(type === 'pie' || type === 'doughnut') val = context.parsed;
+                                    else if(type === 'bar') val = context.parsed.y;
+                                    
+                                    // Calculate percentage
+                                    let sum = finalData.reduce((a,b)=>a+b,0);
+                                    let pct = ((val/sum)*100).toFixed(1) + '%';
+                                    
+                                    return ` ${label}: ${val.toLocaleString()} คน (${pct})`;
+                                }
+                            },
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#334155',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        // Export Table to CSV
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const table = document.querySelector('table');
+            let csv = [];
+            
+            // Get headers
+            let row = [];
+            table.querySelectorAll('thead th').forEach(th => row.push(`"${th.innerText}"`));
+            csv.push(row.join(','));
+            
+            // Get rows
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                let row = [];
+                tr.querySelectorAll('td').forEach(td => row.push(`"${td.innerText.replace(/-/g, '0')}"`));
+                csv.push(row.join(','));
+            });
+            
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csv.join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "student_stats_export.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
